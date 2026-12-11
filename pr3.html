@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Cash</title>
+
+<!-- ==========================================================================
+     00 – RESET & GRUNDLAGEN
+     ========================================================================== -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:#000;color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  overscroll-behavior:none;max-width:520px;margin:0 auto;overflow-x:hidden;
+  text-rendering:optimizeLegibility;
+}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:none}
+input,select,textarea{font:inherit;color:inherit;border:none;outline:none;background:none}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+svg{display:block}
+img{max-width:100%;display:block}
+::selection{background:#fff;color:#000}
+::-webkit-scrollbar{width:0;height:0}
+</style>
+
+<!-- ==========================================================================
+     01 – DESIGN TOKENS (Schwarz-Weiß)
+     ========================================================================== -->
+<style>
+:root{
+  --bg:#000;
+  --surface:#141416;
+  --surface-2:#1c1c1e;
+  --surface-3:#242426;
+  --surface-4:#2c2c2e;
+  --surface-5:#363638;
+  --line:#242426;
+  --line-strong:#343436;
+  --line-faint:#191919;
+  --text:#f5f5f7;
+  --text-2:#8e8e93;
+  --text-3:#636366;
+  --text-4:#48484a;
+  --white:#f5f5f7;
+  --green:#30d158;
+  --green-bg:rgba(48,209,88,.14);
+  --red:#ff453a;
+  --red-bg:rgba(255,69,58,.14);
+  --yellow:#e5c07b;
+  --yellow-bg:rgba(229,192,123,.14);
+  --r-xs:8px;--r-sm:12px;--r-md:16px;--r-lg:22px;--r-xl:28px;--r-pill:999px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:28px;--s8:32px;--s9:40px;--s10:48px;
+  --f10:10px;--f11:11px;--f12:12px;--f13:13px;--f14:14px;--f15:15px;--f16:16px;--f17:17px;--f19:19px;--f22:22px;--f26:26px;--f28:28px;--f34:34px;--f40:40px;--f48:48px;
+  --ease:cubic-bezier(.32,.72,0,1);--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --d-fast:.12s;--d:.24s;--d-slow:.32s;--d-slower:.5s;
+  --safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom);
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+
+<!-- ==========================================================================
+     02 – PIN-SPERRE
+     ========================================================================== -->
+<style>
+.lock{
+  position:fixed;inset:0;z-index:500;
+  background:radial-gradient(120% 80% at 50% -10%,#101014 0%,#000 60%);
+  display:flex;flex-direction:column;
+  padding:calc(var(--safe-t) + var(--s8)) var(--s6) calc(var(--safe-b) + var(--s6));
+  max-width:520px;margin:0 auto;
+  transition:opacity var(--d-slower) var(--ease),transform var(--d-slower) var(--ease-out);
+}
+.lock.hide{opacity:0;transform:scale(1.04);pointer-events:none}
+.lock-brand{display:flex;flex-direction:column;align-items:center;gap:var(--s4);margin-top:var(--s8)}
+.lock-logo{
+  width:64px;height:64px;border-radius:18px;
+  background:linear-gradient(160deg,#1f1f23,#0c0c0e);
+  border:1px solid var(--line-strong);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 12px 40px rgba(0,0,0,.6);
+}
+.lock-logo svg{width:30px;height:30px;stroke:var(--white);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lock-name{font-size:var(--f22);font-weight:700;letter-spacing:-.4px}
+.lock-sub{font-size:var(--f13);color:var(--text-2)}
+.lock-user{display:flex;flex-direction:column;align-items:center;gap:var(--s3);margin-top:auto;margin-bottom:var(--s8)}
+.lock-avatar{
+  width:74px;height:74px;border-radius:var(--r-pill);
+  background:linear-gradient(160deg,#2a2a2e,#141416);
+  border:1px solid var(--line-strong);
+  display:flex;align-items:center;justify-content:center;
+  font-size:var(--f26);font-weight:600;color:var(--white);user-select:none;
+}
+.lock-hello{font-size:var(--f15);color:var(--text-2)}
+.lock-full{font-size:var(--f19);font-weight:600;letter-spacing:-.2px}
+.lock-dots{display:flex;gap:var(--s4);justify-content:center;margin-bottom:var(--s6)}
+.dot{width:14px;height:14px;border-radius:var(--r-pill);border:2px solid var(--line-strong);background:transparent;transition:background var(--d-fast) var(--ease),border-color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease-spring)}
+.dot.on{background:var(--white);border-color:var(--white);transform:scale(1.12)}
+.lock.shake .lock-dots{animation:shake .42s var(--ease)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-11px)}40%{transform:translateX(9px)}60%{transform:translateX(-7px)}80%{transform:translateX(5px)}}
+.lock-error{height:16px;text-align:center;font-size:var(--f13);color:var(--red);margin-bottom:var(--s4);opacity:0;transition:opacity var(--d)}
+.lock-error.on{opacity:1}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin-bottom:var(--s5)}
+.pad-key{
+  height:66px;border-radius:var(--r-md);
+  background:var(--surface);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:var(--f26);font-weight:500;color:var(--text);
+  transition:transform var(--d-fast) var(--ease),background var(--d-fast);user-select:none;
+}
+.pad-key:active{transform:scale(.94);background:var(--surface-2)}
+.pad-key.ghost{background:transparent;border-color:transparent}
+.pad-key.ghost svg{width:24px;height:24px;stroke:var(--text);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pad-key .pk-sub{font-size:var(--f10);letter-spacing:1.5px;color:var(--text-2);margin-top:2px}
+.lock-foot{display:flex;justify-content:center;gap:var(--s6)}
+.lock-foot button{font-size:var(--f14);color:var(--text-2);padding:var(--s2)}
+.lock-foot button:active{opacity:.6}
+</style>
+
+<!-- ==========================================================================
+     03 – APP-GERÜST
+     ========================================================================== -->
+<style>
+.app{position:relative;min-height:100vh;display:flex;flex-direction:column;padding-bottom:96px}
+.appbar{
+  position:sticky;top:0;z-index:50;
+  background:linear-gradient(#000 82%,rgba(0,0,0,0));
+  padding:calc(var(--safe-t) + var(--s3)) var(--s5) var(--s3);
+}
+.appbar-row{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:var(--s2);user-select:none}
+.brand-name{font-size:var(--f22);font-weight:700;letter-spacing:-.4px}
+.brand-logo{display:flex;align-items:center;opacity:.9}
+.brand-logo svg{width:22px;height:22px;display:block}
+.appbar-actions{display:flex;gap:var(--s2);align-items:center}
+.icon-btn{
+  width:34px;height:34px;border-radius:var(--r-pill);
+  background:var(--surface);border:none;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform var(--d-fast) var(--ease);
+}
+.icon-btn:active{transform:scale(.88)}
+.icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.avatar{
+  width:34px;height:34px;border-radius:var(--r-pill);
+  background:var(--surface);border:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:var(--f12);font-weight:600;transition:transform var(--d-fast) var(--ease);
+}
+.avatar:active{transform:scale(.9)}
+.views{flex:1;position:relative}
+.view{display:none;padding:var(--s1) var(--s5) var(--s5)}
+.view.on{display:block;animation:viewIn var(--d) var(--ease-out)}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hint{font-size:var(--f13);color:var(--text-2);margin-bottom:var(--s1)}
+.sub{font-size:var(--f13);color:var(--text-2);margin-top:var(--s1)}
+.section{font-size:var(--f19);font-weight:600;margin:var(--s5) 0 var(--s3)}
+.section-sm{font-size:var(--f13);font-weight:600;margin:var(--s4) 0 var(--s2);color:var(--text-2);text-transform:uppercase;letter-spacing:.6px}
+.balance{font-size:var(--f40);font-weight:600;letter-spacing:-1.6px;user-select:none;cursor:pointer;transition:transform var(--d-fast) var(--ease)}
+.balance:active{transform:scale(.98)}
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;
+  background:rgba(0,0,0,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+  display:flex;justify-content:space-around;
+  padding:var(--s2) var(--s2) calc(var(--s3) + var(--safe-b));
+  max-width:520px;margin:0 auto;
+}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--text-2);font-size:var(--f11);font-weight:500;flex:1;transition:color var(--d) var(--ease),transform var(--d-fast) var(--ease)}
+.tab:active{transform:scale(.9)}
+.tab.on{color:var(--text)}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+
+<!-- ==========================================================================
+     04 – BUTTONS & FELDER
+     ========================================================================== -->
+<style>
+.btn{height:50px;border:none;border-radius:var(--r-pill);font-size:var(--f16);font-weight:600;flex:1;display:flex;align-items:center;justify-content:center;transition:transform var(--d-fast) var(--ease),opacity var(--d-fast)}
+.btn:active{transform:scale(.96);opacity:.85}
+.btn-primary{background:var(--white);color:#000}
+.btn-success{background:var(--white);color:#000}
+.btn-neutral{background:var(--surface-3);color:#fff}
+.btn-danger{background:var(--red-bg);color:var(--red)}
+.btn-block{width:100%}
+.btn-row{display:flex;gap:var(--s3);margin-top:var(--s4)}
+.btn-sm{height:38px;font-size:var(--f14);border-radius:19px;flex:none;padding:0 var(--s4)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.field{margin-bottom:var(--s4);animation:rowIn .36s var(--ease-out) backwards}
+.field-label{display:block;font-size:var(--f13);color:var(--text-2);margin-bottom:var(--s2)}
+.input{width:100%;padding:var(--s3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);font-size:var(--f16);appearance:none;transition:border-color var(--d-fast),background var(--d-fast)}
+.input:focus{outline:none;border-color:var(--line-strong);background:#1a1a1c}
+.input[readonly]{opacity:.7}
+.amount-wrap{display:flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s3) var(--s4);transition:border-color var(--d-fast)}
+.amount-wrap:focus-within{border-color:var(--line-strong)}
+.amount-input{flex:1;background:none;border:none;outline:none;font-size:var(--f34);font-weight:600;letter-spacing:-1px;text-align:right;min-width:0}
+.amount-cur{font-size:var(--f22);font-weight:600;color:var(--text-2);margin-left:var(--s2);flex-shrink:0}
+.currency-select{display:flex;gap:var(--s2);margin-bottom:var(--s4);flex-wrap:wrap}
+.currency-opt{padding:var(--s2) var(--s4);border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);font-size:var(--f14);font-weight:600;transition:all var(--d-fast) var(--ease)}
+.currency-opt.on{background:var(--white);color:#000;border-color:var(--white)}
+.check-row{display:flex;align-items:center;gap:var(--s3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s3);margin-bottom:var(--s4);cursor:pointer}
+.check-box{width:24px;height:24px;border-radius:7px;border:2px solid var(--line-strong);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all var(--d-fast) var(--ease)}
+.check-row.on .check-box{background:var(--white);border-color:var(--white)}
+.check-box svg{opacity:0;transform:scale(.4);transition:all var(--d-fast) var(--ease)}
+.check-row.on .check-box svg{opacity:1;transform:scale(1)}
+.check-title{font-size:var(--f15);font-weight:500}
+.check-sub{font-size:var(--f12);color:var(--text-2)}
+.seg{display:flex;gap:var(--s1);background:var(--surface);border-radius:11px;padding:var(--s1);margin-bottom:var(--s4)}
+.seg button{flex:1;height:32px;border:none;background:none;color:var(--text-2);font-size:var(--f13);font-weight:600;border-radius:var(--r-xs);transition:background var(--d) var(--ease),color var(--d) var(--ease)}
+.seg button.on{background:var(--white);color:#000}
+</style>
+
+<!-- ==========================================================================
+     05 – SCREENS, SHEETS, TOAST, ERFOLG
+     ========================================================================== -->
+<style>
+.screen{
+  position:fixed;inset:0;z-index:80;background:var(--bg);overflow-y:auto;
+  padding:calc(var(--safe-t) + var(--s3)) var(--s5) 120px;
+  max-width:520px;margin:0 auto;
+  opacity:0;pointer-events:none;transform:translateY(16px);
+  transition:opacity var(--d-slow) var(--ease),transform var(--d-slow) var(--ease-out);
+}
+.screen.on{opacity:1;pointer-events:auto;transform:none}
+.screen-head{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s6)}
+.screen-head strong{font-size:var(--f17)}
+.back-btn{width:34px;height:34px;border-radius:var(--r-pill);background:var(--surface);border:none;display:flex;align-items:center;justify-content:center;font-size:var(--f22);line-height:1;transition:transform var(--d-fast) var(--ease)}
+.back-btn:active{transform:scale(.9)}
+.hero{text-align:center;margin:var(--s6) 0;animation:heroIn .4s var(--ease-out)}
+@keyframes heroIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.hero-amount{font-size:var(--f34);font-weight:600;letter-spacing:-1px}
+.hero-name{font-size:var(--f17);color:var(--text-2);margin-top:var(--s2)}
+.detail-row{display:flex;justify-content:space-between;padding:var(--s3) 0;border-bottom:1px solid var(--line);font-size:var(--f15);animation:rowIn .3s var(--ease-out) backwards}
+.detail-row .dr-key{color:var(--text-2)}
+.detail-row .dr-val{font-weight:500;text-align:right;max-width:60%;word-break:break-all}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--green-bg);color:var(--green);padding:6px var(--s3);border-radius:var(--r-pill);font-size:var(--f13);font-weight:600}
+.chip.blue{background:rgba(255,255,255,.1);color:#fff}
+.chip.yellow{background:var(--yellow-bg);color:var(--yellow)}
+.chip.red{background:var(--red-bg);color:var(--red)}
+.chart{width:100%;height:150px;margin:var(--s2) 0 var(--s4)}
+.sheet{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;background:rgba(0,0,0,0);transition:background var(--d)}
+.sheet.on{display:flex;background:rgba(0,0,0,.65)}
+.sheet-panel{width:100%;max-width:520px;margin:0 auto;background:var(--surface-2);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:var(--s5) var(--s5) calc(var(--s6) + var(--safe-b));transform:translateY(100%);transition:transform var(--d-slow) var(--ease-out);max-height:85vh;overflow-y:auto}
+.sheet.on .sheet-panel{transform:none}
+.sheet-grab{width:38px;height:4px;background:var(--line-strong);border-radius:2px;margin:0 auto var(--s4)}
+.sheet-title{font-size:var(--f19);margin-bottom:var(--s1)}
+.sheet-sub{font-size:var(--f13);color:var(--text-2);margin-bottom:var(--s4)}
+.toast{position:fixed;left:50%;bottom:120px;z-index:200;transform:translateX(-50%) translateY(20px) scale(.95);background:var(--surface-4);color:#fff;padding:var(--s3) var(--s5);border-radius:var(--r-sm);font-size:var(--f14);opacity:0;pointer-events:none;transition:all .3s var(--ease-out);white-space:nowrap;max-width:90%}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+.empty{color:var(--text-2);font-size:var(--f14);padding:var(--s5) 0;text-align:center}
+.success{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;gap:var(--s4);padding:var(--s8);text-align:center;background:var(--bg)}
+.success.on{display:flex;animation:rowIn .3s var(--ease-out)}
+.success-icon{width:80px;height:80px;border-radius:var(--r-pill);background:var(--surface-2);display:flex;align-items:center;justify-content:center;animation:pop .45s var(--ease-out) .1s backwards}
+@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.15)}to{transform:scale(1)}}
+.success-icon svg{width:40px;height:40px;stroke:var(--white);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .4s var(--ease-out) .45s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.success-title{font-size:var(--f22)}
+.success-sub{color:var(--text-2);font-size:var(--f15)}
+</style>
+
+<!-- ==========================================================================
+     06 – LISTEN, PORTFOLIO, PROFIL, KARTEN
+     ========================================================================== -->
+<style>
+.row-item{display:flex;justify-content:space-between;align-items:center;padding:var(--s3) 0;border-bottom:1px solid var(--line);cursor:pointer;transition:transform var(--d-fast) var(--ease),opacity var(--d-fast);animation:rowIn .4s var(--ease-out) backwards}
+.row-item:active{transform:scale(.985);opacity:.75}
+@keyframes rowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.row-item .ri-left{display:flex;align-items:center;gap:var(--s3);min-width:0}
+.ri-badge{width:34px;height:34px;border-radius:var(--r-pill);background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:var(--f13);font-weight:600;flex-shrink:0;color:var(--text)}
+.ri-badge.pos{background:var(--green-bg);color:var(--green)}
+.ri-badge.retail{background:var(--surface-3);color:var(--text-2)}
+.ri-badge.pinned{background:rgba(255,255,255,.1);color:var(--white)}
+.ri-text{min-width:0}
+.ri-title{font-size:var(--f16);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri-meta{font-size:var(--f12);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri-amount{font-size:var(--f16);font-weight:600;white-space:nowrap;flex-shrink:0;margin-left:var(--s3)}
+.ri-amount.neg{color:var(--text)}
+.ri-amount.pos{color:var(--green)}
+.pf-hero{background:var(--surface);border-radius:var(--r-lg);padding:var(--s5);margin-bottom:var(--s4)}
+.pf-hero .pf-label{font-size:var(--f13);color:var(--text-2);margin-bottom:var(--s1)}
+.pf-hero .pf-value{font-size:var(--f34);font-weight:600;letter-spacing:-1px}
+.pf-hero .pf-change{font-size:var(--f14);font-weight:500;margin-top:var(--s2)}
+.stock-row{display:flex;justify-content:space-between;align-items:center;padding:var(--s3) 0;border-bottom:1px solid var(--line);cursor:pointer;transition:transform var(--d-fast) var(--ease),opacity var(--d-fast);animation:rowIn .4s var(--ease-out) backwards}
+.stock-row:active{transform:scale(.985);opacity:.75}
+.stock-row .sr-left{display:flex;align-items:center;gap:var(--s3)}
+.stock-logo{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--f16);font-weight:700;color:#fff}
+.stock-name{font-size:var(--f16);font-weight:500}
+.stock-meta{font-size:var(--f12);color:var(--text-2)}
+.stock-right{text-align:right}
+.stock-price{font-size:var(--f16);font-weight:600}
+.stock-change{font-size:var(--f12);font-weight:500}
+.pos{color:var(--green)}
+.neg{color:var(--red)}
+.quick{display:flex;gap:var(--s3);margin:var(--s5) 0 var(--s6)}
+.quick-card{flex:1;height:74px;border-radius:var(--r-md);background:var(--surface);border:none;padding:var(--s3);display:flex;flex-direction:column;justify-content:space-between;transition:transform var(--d-fast) var(--ease),background var(--d-fast)}
+.quick-card:active{transform:scale(.97);background:var(--surface-2)}
+.quick-card .qc-chip{width:26px;height:15px;background:var(--surface-5);border-radius:3px}
+.quick-card .qc-value{font-size:var(--f15);font-weight:600;text-align:left}
+.quick-card .qc-label{font-size:var(--f13);color:var(--text-2);font-weight:500;text-align:left}
+.profile-row{display:flex;justify-content:space-between;align-items:center;padding:var(--s4) 0;border-bottom:1px solid var(--line);font-size:var(--f16);cursor:pointer;transition:opacity var(--d-fast)}
+.profile-row:active{opacity:.6}
+.profile-row .pr-val{color:var(--text-2)}
+.bank-card{border-radius:var(--r-md);padding:var(--s4);margin-bottom:var(--s4);position:relative;overflow:hidden;background:linear-gradient(135deg,#1c1c1e,#2a2a2c);border:1px solid var(--line)}
+.bank-card.locked{opacity:.55}
+.bank-card .bc-chip{width:34px;height:22px;background:linear-gradient(135deg,#d9d9d9,#8a8a8a);border-radius:5px}
+.bank-card .bc-num{font-size:var(--f17);letter-spacing:2px;font-weight:600;margin-top:var(--s5)}
+.bank-card .bc-type{font-size:var(--f13);color:var(--text-2)}
+.bank-card .bc-actions{display:flex;gap:var(--s2);margin-top:var(--s3)}
+.search-bar{display:flex;align-items:center;gap:var(--s3);background:var(--surface);border-radius:var(--r-sm);padding:var(--s3) var(--s4);margin-bottom:var(--s4)}
+.search-bar input{flex:1;background:none;border:none;outline:none;font-size:var(--f16)}
+.search-bar svg{width:18px;height:18px;stroke:var(--text-2);fill:none;stroke-width:2}
+.notif-row{display:flex;gap:var(--s3);padding:var(--s3) 0;border-bottom:1px solid var(--line);cursor:pointer}
+.notif-row.read{opacity:.5}
+.notif-icon{width:34px;height:34px;border-radius:var(--r-pill);background:var(--surface-4);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.notif-icon svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}
+.notif-title{font-size:var(--f15);font-weight:500}
+.notif-sub{font-size:var(--f13);color:var(--text-2);margin-top:2px}
+.notif-time{font-size:var(--f11);color:var(--text-3);margin-top:var(--s1)}
+.order-box{background:var(--surface);border-radius:var(--r-sm);padding:var(--s4);margin-bottom:var(--s4)}
+.order-line{display:flex;justify-content:space-between;font-size:var(--f14);padding:6px 0}
+.order-line .ol-key{color:var(--text-2)}
+.order-total{border-top:1px solid var(--line);margin-top:6px;padding-top:var(--s3);font-weight:600}
+.plan-row{display:flex;justify-content:space-between;align-items:center;padding:var(--s3) 0;border-bottom:1px solid var(--line)}
+.plan-info h4{font-size:var(--f16);font-weight:500}
+.plan-info span{font-size:var(--f12);color:var(--text-2)}
+</style>
+</head>
+
+<body>
+
+<!-- ==========================================================================
+     07 – MARKUP: PIN-SPERRE
+     ========================================================================== -->
+<div class="lock" id="lock">
+  <div class="lock-brand">
+    <div class="lock-logo"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <div class="lock-name">Cash</div>
+    <div class="lock-sub">Privatkonto · Girokonto</div>
+  </div>
+  <div class="lock-user">
+    <div class="lock-avatar">HW</div>
+    <div class="lock-hello">Willkommen zurück</div>
+    <div class="lock-full">Heidi Willems</div>
+  </div>
+  <div class="lock-dots" id="lockDots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+  <div class="lock-error" id="lockError">Code falsch – bitte erneut versuchen</div>
+  <div class="pad" id="pad">
+    <button class="pad-key" data-k="1"><span>1</span></button>
+    <button class="pad-key" data-k="2"><span>2</span><span class="pk-sub">ABC</span></button>
+    <button class="pad-key" data-k="3"><span>3</span><span class="pk-sub">DEF</span></button>
+    <button class="pad-key" data-k="4"><span>4</span><span class="pk-sub">GHI</span></button>
+    <button class="pad-key" data-k="5"><span>5</span><span class="pk-sub">JKL</span></button>
+    <button class="pad-key" data-k="6"><span>6</span><span class="pk-sub">MNO</span></button>
+    <button class="pad-key" data-k="7"><span>7</span><span class="pk-sub">PQRS</span></button>
+    <button class="pad-key" data-k="8"><span>8</span><span class="pk-sub">TUV</span></button>
+    <button class="pad-key" data-k="9"><span>9</span><span class="pk-sub">WXYZ</span></button>
+    <button class="pad-key ghost" data-k="clear" aria-label="Löschen"><svg viewBox="0 0 24 24"><path d="M20 5H9l-6 7 6 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="M15 9l-4 6M11 9l4 6"/></svg></button>
+    <button class="pad-key" data-k="0"><span>0</span></button>
+    <button class="pad-key ghost" data-k="face" aria-label="Face ID"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/><path d="M9 15c1 .8 4 .8 5 0"/></svg></button>
+  </div>
+  <div class="lock-foot"><button id="lockFace">Face ID</button><button id="lockHint">Code vergessen?</button></div>
+</div>
+
+<!-- ==========================================================================
+     08 – MARKUP: APP-GERÜST (mit Trade-Republic-Logo neben Cash)
+     ========================================================================== -->
+<div class="app">
+  <div class="appbar">
+    <div class="appbar-row">
+      <div class="brand">
+        <span class="brand-name">Cash</span>
+        <span class="brand-logo" aria-label="Trade Republic">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M20 2.5 34.5 10.9v18.2L20 37.5 5.5 29.1V10.9L20 2.5Z" stroke="#f5f5f7" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M13 15h14M20 15v12" stroke="#f5f5f7" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </div>
+      <div class="appbar-actions">
+        <button class="icon-btn" id="btnSearch" aria-label="Suche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></button>
+        <button class="icon-btn" id="btnNotif" aria-label="Benachrichtigungen"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
+        <button class="avatar" id="btnProfil">HW</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="views">
+    <!-- HOME -->
+    <div class="view on" id="view-home">
+      <div class="balance" id="homeTotal">0,00 €</div>
+      <div class="sub" id="homeSplit">Cash 0,00 € · Aktien 0,00 €</div>
+      <div class="quick">
+        <button class="quick-card" data-go="cash"><div class="qc-chip"></div><div class="qc-label">Karte</div></button>
+        <button class="quick-card" data-go="portfolio"><div class="qc-value" id="homeStocks">0,00 €</div><div class="qc-label">Aktien</div></button>
+        <button class="quick-card" data-toast="Analytics – bald verfügbar"><div class="qc-value">—</div><div class="qc-label">Analytics</div></button>
+      </div>
+      <div class="section">Schnellaktionen</div>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn btn-success" id="btnQuickTransfer">Überweisen</button>
+        <button class="btn btn-neutral" id="btnQuickDeposit">Einzahlen</button>
+      </div>
+    </div>
+
+    <!-- PORTFOLIO -->
+    <div class="view" id="view-portfolio">
+      <div class="pf-hero">
+        <div class="pf-value" id="pfTotal">0,00 €</div>
+        <div class="pf-change" id="pfChange"></div>
+      </div>
+      <div class="seg">
+        <button class="on" id="segPos">Positionen</button>
+        <button id="segWatch">Watchlist</button>
+        <button id="segPlans">Sparpläne</button>
+      </div>
+      <div id="stockList"></div>
+      <div id="watchList" style="display:none"></div>
+      <div id="planList" style="display:none"></div>
+    </div>
+
+    <!-- CASH -->
+    <div class="view" id="view-cash">
+      <div class="balance" id="cashBalance">0,00 €</div>
+      <div class="quick">
+        <button class="quick-card" id="btnCards"><div class="qc-chip"></div><div class="qc-label">Karte</div></button>
+        <button class="quick-card"><div class="qc-value">0,00 €</div><div class="qc-label">Zinsen</div></button>
+        <button class="quick-card" data-toast="Analytics – bald verfügbar"><div class="qc-value">—</div><div class="qc-label">Analytics</div></button>
+      </div>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn btn-success" id="btnTransfer">Überweisen</button>
+        <button class="btn btn-neutral" id="btnDeposit">Einzahlen</button>
+      </div>
+      <div class="section">Transaktionen</div>
+      <div id="txList"></div>
+    </div>
+
+    <!-- PROFIL -->
+    <div class="view" id="view-profil">
+      <div class="hint">Profil</div>
+      <div class="balance" style="font-size:var(--f28);cursor:default">Heidi Willems</div>
+      <div class="sub">Privatkonto · Girokonto · 16 Jahre</div>
+      <div class="section">Konto</div>
+      <div class="profile-row" id="prCards"><span>Karten</span><span class="pr-val">›</span></div>
+      <div class="profile-row" id="prDocs"><span>Dokumente</span><span class="pr-val">›</span></div>
+      <div class="profile-row" id="prOrders"><span>Orderhistorie</span><span class="pr-val">›</span></div>
+      <div class="profile-row" id="prSecurity"><span>Sicherheit</span><span class="pr-val">›</span></div>
+      <div class="profile-row" id="prCurrency"><span>Währung</span><span class="pr-val" id="prCurrencyVal">EUR</span></div>
+      <div class="profile-row" id="prMoney"><span>Guthaben anpassen</span><span class="pr-val">›</span></div>
+      <div class="profile-row" id="prTax"><span>Steuerreport</span><span class="pr-val">›</span></div>
+      <div class="profile-row" id="prData"><span>Persönliche Daten</span><span class="pr-val">›</span></div>
+      <div class="profile-row" id="prReset"><span style="color:var(--red)">Zurücksetzen</span></div>
+    </div>
+  </div>
+
+  <div class="tabbar" id="tabbar">
+    <button class="tab on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4v-6h-6v6H5a2 2 0 0 1-2-2z"/></svg>Home</button>
+    <button class="tab" data-tab="portfolio"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M21 7v5h-5"/></svg>Portfolio</button>
+    <button class="tab" data-tab="cash"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Cash</button>
+    <button class="tab" data-tab="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profil</button>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     09 – MARKUP: SCREENS
+     ========================================================================== -->
+<div class="screen" id="scr-transfer">
+  <div class="screen-head"><button class="back-btn" data-back="scr-transfer">‹</button><strong>Überweisen</strong></div>
+  <div class="currency-select" id="curSelectTransfer">
+    <button class="currency-opt on" data-cur="EUR">EUR €</button>
+    <button class="currency-opt" data-cur="USD">USD $</button>
+    <button class="currency-opt" data-cur="GBP">GBP £</button>
+    <button class="currency-opt" data-cur="CHF">CHF</button>
+  </div>
+  <div class="field"><label class="field-label">Betrag</label><div class="amount-wrap"><input class="amount-input" id="tAmount" inputmode="decimal" placeholder="0,00" autocomplete="off"><span class="amount-cur" id="tCur">€</span></div></div>
+  <div class="field"><label class="field-label">Empfänger</label><input class="input" id="tName" placeholder="Name des Empfängers"></div>
+  <div class="field"><label class="field-label">IBAN</label><input class="input" id="tIban" placeholder="DE00 0000 0000 0000 0000 00" maxlength="27" autocomplete="off"></div>
+  <div class="field"><label class="field-label">Verwendungszweck</label><input class="input" id="tRef" placeholder="z. B. Taschengeld"></div>
+  <div class="check-row" id="tRealtime"><div class="check-box"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="check-title">Echtzeitüberweisung</div><div class="check-sub">Ankunft in wenigen Sekunden</div></div></div>
+  <button class="btn btn-success btn-block" id="btnDoTransfer">Überweisen</button>
+</div>
+
+<div class="screen" id="scr-deposit">
+  <div class="screen-head"><button class="back-btn" data-back="scr-deposit">‹</button><strong>Einzahlen</strong></div>
+  <div class="field"><label class="field-label">Betrag</label><div class="amount-wrap"><input class="amount-input" id="depAmount" inputmode="decimal" placeholder="0,00"><span class="amount-cur">€</span></div></div>
+  <div class="field"><label class="field-label">Von Konto</label><input class="input" value="DE89 3704 0044 0532 0130 00" readonly></div>
+  <button class="btn btn-success btn-block" id="btnDoDeposit">Einzahlen</button>
+</div>
+
+<div class="screen" id="scr-detail">
+  <div class="screen-head"><button class="back-btn" data-back="scr-detail">‹</button><strong>Transaktion</strong></div>
+  <div class="hero"><div class="hero-amount" id="dAmount"></div><div class="hero-name" id="dName"></div></div>
+  <div class="detail-row"><span class="dr-key">Status</span><span class="dr-val"><span class="chip">✓ Ausgeführt</span></span></div>
+  <div class="detail-row"><span class="dr-key">Empfänger</span><span class="dr-val" id="dName2"></span></div>
+  <div class="detail-row" id="rowIban"><span class="dr-key">IBAN</span><span class="dr-val" id="dIban"></span></div>
+  <div class="detail-row"><span class="dr-key">Verwendungszweck</span><span class="dr-val" id="dRef"></span></div>
+  <div class="detail-row"><span class="dr-key">Ort</span><span class="dr-val" id="dPlace"></span></div>
+  <div class="detail-row"><span class="dr-key">Datum</span><span class="dr-val" id="dDate"></span></div>
+  <div class="detail-row"><span class="dr-key">Auftragsreferenz</span><span class="dr-val" id="dRef2"></span></div>
+  <button class="btn btn-primary btn-block" style="margin-top:var(--s6)" id="dAgain">Erneut überweisen</button>
+</div>
+
+<div class="screen" id="scr-stock">
+  <div class="screen-head"><button class="back-btn" data-back="scr-stock">‹</button><strong id="stName"></strong></div>
+  <div class="hero"><div class="hero-amount" id="stPrice"></div><div class="hero-name" id="stIsin"></div></div>
+  <div class="seg"><button class="on" data-range="1T">1T</button><button data-range="1W">1W</button><button data-range="1M">1M</button><button data-range="1J">1J</button></div>
+  <svg class="chart" id="stChart" viewBox="0 0 300 150" preserveAspectRatio="none"></svg>
+  <div class="detail-row"><span class="dr-key">Tagesveränderung</span><span class="dr-val" id="stChg"></span></div>
+  <div class="detail-row"><span class="dr-key">Stück</span><span class="dr-val" id="stShares"></span></div>
+  <div class="detail-row"><span class="dr-key">Positionswert</span><span class="dr-val" id="stValue"></span></div>
+  <div class="detail-row"><span class="dr-key">Börse</span><span class="dr-val">Xetra</span></div>
+  <div class="btn-row"><button class="btn btn-success" id="btnBuy">Kaufen</button><button class="btn btn-danger" id="btnSell">Verkaufen</button></div>
+  <button class="btn btn-neutral btn-block" style="margin-top:var(--s3)" id="btnPlan">Sparplan anlegen</button>
+</div>
+
+<div class="screen" id="scr-order">
+  <div class="screen-head"><button class="back-btn" data-back="scr-order">‹</button><strong id="ordTitle">Order</strong></div>
+  <div class="seg"><button class="on" data-ordtype="market">Market</button><button data-ordtype="limit">Limit</button><button data-ordtype="stop">Stop</button></div>
+  <div class="field"><label class="field-label">Stückzahl</label><div class="amount-wrap"><input class="amount-input" id="ordShares" inputmode="numeric" placeholder="0"><span class="amount-cur">Stk</span></div></div>
+  <div class="field" id="ordPriceField" style="display:none"><label class="field-label" id="ordPriceLabel">Limit-Kurs</label><div class="amount-wrap"><input class="amount-input" id="ordLimit" inputmode="decimal" placeholder="0,00"><span class="amount-cur">€</span></div></div>
+  <div class="order-box">
+    <div class="order-line"><span class="ol-key">Kurs</span><span id="ordPrice">—</span></div>
+    <div class="order-line"><span class="ol-key">Stück</span><span id="ordSharesView">0</span></div>
+    <div class="order-line"><span class="ol-key">Gebühr</span><span>1,00 €</span></div>
+    <div class="order-line order-total"><span>Gesamt</span><span id="ordTotal">0,00 €</span></div>
+    <div class="order-line"><span class="ol-key">Verfügbar</span><span id="ordAvail">0,00 €</span></div>
+  </div>
+  <button class="btn btn-success btn-block" id="ordSubmit">Kaufen</button>
+</div>
+
+<div class="screen" id="scr-plan">
+  <div class="screen-head"><button class="back-btn" data-back="scr-plan">‹</button><strong>Sparplan</strong></div>
+  <div class="hero"><div class="hero-name" id="planStockName"></div></div>
+  <div class="field"><label class="field-label">Betrag pro Ausführung</label><div class="amount-wrap"><input class="amount-input" id="planAmount" inputmode="decimal" placeholder="0,00"><span class="amount-cur">€</span></div></div>
+  <div class="field"><label class="field-label">Rhythmus</label><div class="seg"><button class="on" data-rhythm="weekly">Wöchentlich</button><button data-rhythm="monthly">Monatlich</button></div></div>
+  <button class="btn btn-success btn-block" id="btnSavePlan">Sparplan anlegen</button>
+</div>
+
+<div class="screen" id="scr-cards">
+  <div class="screen-head"><button class="back-btn" data-back="scr-cards">‹</button><strong>Karten</strong></div>
+  <div id="cardsList"></div>
+  <button class="btn btn-neutral btn-block" style="margin-top:var(--s3)" data-toast="Neue Karte bestellen">Neue Karte bestellen</button>
+</div>
+
+<div class="screen" id="scr-docs">
+  <div class="screen-head"><button class="back-btn" data-back="scr-docs">‹</button><strong>Dokumente</strong></div>
+  <div id="docsList"></div>
+</div>
+
+<div class="screen" id="scr-orders">
+  <div class="screen-head"><button class="back-btn" data-back="scr-orders">‹</button><strong>Orderhistorie</strong></div>
+  <div class="seg"><button class="on" data-ofilter="all">Alle</button><button data-ofilter="open">Offen</button><button data-ofilter="done">Ausgeführt</button></div>
+  <div id="ordersList"></div>
+</div>
+
+<div class="screen" id="scr-security">
+  <div class="screen-head"><button class="back-btn" data-back="scr-security">‹</button><strong>Sicherheit</strong></div>
+  <div class="profile-row"><span>Face ID</span><span class="pr-val">An</span></div>
+  <div class="profile-row"><span>PIN ändern</span><span class="pr-val">›</span></div>
+  <div class="profile-row"><span>Geräte</span><span class="pr-val">1 aktiv</span></div>
+  <div class="profile-row"><span>Abmelden</span><span class="pr-val">›</span></div>
+</div>
+
+<div class="screen" id="scr-search">
+  <div class="screen-head"><button class="back-btn" data-back="scr-search">‹</button><strong>Suche</strong></div>
+  <div class="search-bar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input id="searchInput" placeholder="Aktien oder Transaktionen"></div>
+  <div id="searchResults"></div>
+</div>
+
+<!-- ==========================================================================
+     10 – MARKUP: SHEETS, ERFOLG, TOAST
+     ========================================================================== -->
+<div class="sheet" id="sheet-money">
+  <div class="sheet-panel">
+    <div class="sheet-grab"></div>
+    <div class="sheet-title">Guthaben anpassen</div>
+    <div class="sheet-sub">Aktuell: <span id="moneyCurrent">0,00 €</span></div>
+    <div class="field"><label class="field-label">Betrag</label><div class="amount-wrap"><input class="amount-input" id="mAmount" inputmode="decimal" placeholder="0,00"><span class="amount-cur">€</span></div></div>
+    <div class="btn-row" style="margin-top:0"><button class="btn btn-success" id="mAdd">Hinzufügen</button><button class="btn btn-danger" id="mRemove">Entfernen</button></div>
+    <button class="btn btn-neutral btn-block" style="margin-top:var(--s3)" data-close="sheet-money">Abbrechen</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-notif">
+  <div class="sheet-panel">
+    <div class="sheet-grab"></div>
+    <div class="sheet-title">Benachrichtigungen</div>
+    <div class="sheet-sub">Aktuelle Meldungen</div>
+    <div id="notifList"></div>
+  </div>
+</div>
+
+<div class="success" id="success">
+  <div class="success-icon"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div class="success-title" id="successTitle">Ausgeführt</div>
+  <div class="success-sub" id="successSub"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ==========================================================================
+     11 – SCRIPT: Konstanten
+     ========================================================================== -->
+<script>
+"use strict";
+const STORE_KEY  = 'cashapp_v16';
+const PIN_CODE   = '0104';
+const CURRENCY   = { EUR:'€', USD:'$', GBP:'£', CHF:'CHF' };
+const FX         = { EUR:1, USD:0.92, GBP:0.79, CHF:0.96 };
+const IBAN_OWN   = 'DE89370400440532013000';
+</script>
+
+<!-- ==========================================================================
+     12 – SCRIPT: Pools (nur Donaueschingen, kein Schulkiosk, kein Neudingen)
+     ========================================================================== -->
+<script>
+/* --- Ausgaben: Kleinkram 1–9 €, alles in Donaueschingen --- */
+const OUT_POOL = [
+  { name:'Bäckerei Joos',        ref:'Brötchen',      place:'Donaueschingen', min:1.2, max:4.9 },
+  { name:'Bäckerei Kaufmann',    ref:'Snack',         place:'Donaueschingen', min:1.0, max:3.8 },
+  { name:'Kiosk am Bahnhof',     ref:'Zeitschrift',   place:'Donaueschingen', min:1.5, max:6.5 },
+  { name:'EDEKA Kunz',           ref:'Kartenzahlung', place:'Donaueschingen', min:2.5, max:9.0 },
+  { name:'Netto Marken-Discount',ref:'Kartenzahlung', place:'Donaueschingen', min:2.0, max:8.5 },
+  { name:'Lidl',                 ref:'Kartenzahlung', place:'Donaueschingen', min:1.5, max:7.5 },
+  { name:'Penny',                ref:'Kartenzahlung', place:'Donaueschingen', min:1.8, max:6.9 },
+  { name:'Norma',                ref:'Kartenzahlung', place:'Donaueschingen', min:2.0, max:7.2 },
+  { name:'dm-drogerie markt',    ref:'Kartenzahlung', place:'Donaueschingen', min:2.0, max:8.0 },
+  { name:'Rossmann',             ref:'Kartenzahlung', place:'Donaueschingen', min:1.8, max:7.0 },
+  { name:'Müller',               ref:'Schulbedarf',   place:'Donaueschingen', min:2.0, max:8.9 },
+  { name:'TEDi',                 ref:'Kartenzahlung', place:'Donaueschingen', min:1.0, max:6.0 },
+  { name:'Ernsting’s family',    ref:'Kleidung',      place:'Donaueschingen', min:3.0, max:9.0 },
+  { name:'Apotheke am Markt',    ref:'Gesundheit',    place:'Donaueschingen', min:2.5, max:9.0 },
+  { name:'Buchhandlung Hatwig',  ref:'Schulbuch',     place:'Donaueschingen', min:3.0, max:8.5 },
+  { name:'Eisdiele Venezia',     ref:'Eis',           place:'Donaueschingen', min:1.5, max:5.5 }
+];
+
+/* --- Eingänge: Mutter (Heidi) gestückelt, Lenny, Erstattung --- */
+const IN_POOL = [
+  { name:'Heidi Willems', ref:'Taschengeld',            place:'Donaueschingen', min:10, max:45, iban:'DE89370400440532013000' },
+  { name:'Heidi Willems', ref:'Überweisung Sparkasse',  place:'Donaueschingen', min:20, max:80, iban:'DE89370400440532013000' },
+  { name:'Lenny Schulze', ref:'Anteil Kino',            place:'Donaueschingen', min:3,  max:12, iban:'DE44500105175407324931' },
+  { name:'Erstattung',    ref:'Rückerstattung',         place:'Donaueschingen', min:2,  max:9,  iban:'' }
+];
+</script>
+
+<!-- ==========================================================================
+     13 – SCRIPT: Watchlist-Aktien
+     ========================================================================== -->
+<script>
+const WATCH_STOCKS = [
+  { id:'s1', name:'Apple',     ticker:'AAPL',  isin:'US0378331005', price:213.44, chg: 1.24, color:'#3a3a3c' },
+  { id:'s2', name:'NVIDIA',    ticker:'NVDA',  isin:'US67066G1040', price:138.91, chg: 2.87, color:'#4a4a4c' },
+  { id:'s3', name:'Microsoft', ticker:'MSFT',  isin:'US5949181045', price:428.60, chg:-0.42, color:'#343436' },
+  { id:'s4', name:'Tesla',     ticker:'TSLA',  isin:'US88160R1014', price:251.10, chg:-1.63, color:'#2c2c2e' },
+  { id:'s5', name:'SAP',       ticker:'SAP',   isin:'DE0007164600', price:196.38, chg: 0.71, color:'#3a3a3c' },
+  { id:'s6', name:'Alphabet',  ticker:'GOOGL', isin:'US02079K3059', price:172.85, chg: 0.95, color:'#343436' },
+  { id:'s7', name:'Amazon',    ticker:'AMZN',  isin:'US0231351067', price:186.42, chg: 1.11, color:'#2c2c2e' },
+  { id:'s8', name:'Meta',      ticker:'META',  isin:'US30303M1027', price:502.31, chg: 0.88, color:'#3a3a3c' },
+  { id:'s9', name:'Netflix',   ticker:'NFLX',  isin:'US64110L1061', price:612.05, chg:-0.34, color:'#2c2c2e' }
+];
+</script>
+
+<!-- ==========================================================================
+     14 – SCRIPT: Seed-Transaktionen
+     --------------------------------------------------------------------------
+     Neuester oben, läuft bis 11. Nov. hinunter.
+     Mutter (Heidi) gestückelt: 60+45+40+35+30+30+80 = 320 €
+     Mama extra: 50 €
+     Kein Schulkiosk, kein Neudingen.
+     PlayStation (29,99) + Lenny (50) bleiben als Ausnahmen.
+     ========================================================================== -->
+<script>
+const SEED_TX = [
+  { id:'s01', name:'Bäckerei Joos',         amount:2.80,  date:'11. Dez.', ref:'Brötchen',       place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:1 },
+  { id:'s02', name:'TEDi',                  amount:3.45,  date:'10. Dez.', ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:2 },
+  { id:'s03', name:'Kiosk am Bahnhof',      amount:4.90,  date:'9. Dez.',  ref:'Zeitschrift',    place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:3 },
+
+  /* Lenny – neueste 20 € */
+  { id:'s04', name:'Lenny Schulze',         amount:20.00, date:'5. Dez.',  ref:'Rechnung Produkte', place:'Donaueschingen', dir:'out', type:'transfer', iban:'DE89370400440532013000', order:4 },
+
+  /* zwei Lidl */
+  { id:'s05', name:'Lidl',                  amount:7.89,  date:'3. Dez.',  ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:5 },
+  { id:'s06', name:'Lidl',                  amount:4.49,  date:'2. Dez.',  ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:6 },
+
+  /* PlayStation */
+  { id:'s07', name:'PlayStation',           amount:29.99, date:'1. Dez.',  ref:'PS Store',       place:'Online',         dir:'out', type:'card',     iban:'', order:7 },
+
+  /* Lenny – letzte Überweisung 50 € */
+  { id:'s08', name:'Lenny Schulze',         amount:50.00, date:'28. Nov.', ref:'Rechnung Produkte', place:'Donaueschingen', dir:'out', type:'transfer', iban:'DE89370400440532013000', order:8 },
+
+  /* Heidi-Stück 60 € */
+  { id:'s09', name:'Heidi Willems',         amount:60.00, date:'27. Nov.', ref:'Überweisung Sparkasse', place:'Donaueschingen', dir:'in', type:'transfer', iban:'DE89370400440532013000', order:9 },
+
+  { id:'s10', name:'EDEKA Kunz',            amount:6.40,  date:'26. Nov.', ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:10 },
+
+  /* Mama 50 € */
+  { id:'s11', name:'Mama',                  amount:50.00, date:'25. Nov.', ref:'Taschengeld',    place:'Donaueschingen', dir:'in', type:'transfer', iban:'DE89370400440532013000', order:11 },
+
+  { id:'s12', name:'dm-drogerie markt',     amount:5.75,  date:'24. Nov.', ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:12 },
+
+  /* Heidi-Stück 45 € */
+  { id:'s13', name:'Heidi Willems',         amount:45.00, date:'23. Nov.', ref:'Überweisung Sparkasse', place:'Donaueschingen', dir:'in', type:'transfer', iban:'DE89370400440532013000', order:13 },
+
+  { id:'s14', name:'Netto Marken-Discount', amount:4.90,  date:'22. Nov.', ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:14 },
+  { id:'s15', name:'Rossmann',              amount:3.60,  date:'21. Nov.', ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:15 },
+
+  /* Heidi-Stück 40 € */
+  { id:'s16', name:'Heidi Willems',         amount:40.00, date:'20. Nov.', ref:'Taschengeld',    place:'Donaueschingen', dir:'in', type:'transfer', iban:'DE89370400440532013000', order:16 },
+
+  { id:'s17', name:'Eisdiele Venezia',      amount:3.20,  date:'19. Nov.', ref:'Eis',            place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:17 },
+  { id:'s18', name:'Penny',                 amount:5.40,  date:'18. Nov.', ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:18 },
+
+  /* Heidi-Stück 35 € */
+  { id:'s19', name:'Heidi Willems',         amount:35.00, date:'17. Nov.', ref:'Überweisung Sparkasse', place:'Donaueschingen', dir:'in', type:'transfer', iban:'DE89370400440532013000', order:19 },
+
+  { id:'s20', name:'Müller',                amount:7.90,  date:'16. Nov.', ref:'Schulbedarf',    place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:20 },
+  { id:'s21', name:'Apotheke am Markt',     amount:4.30,  date:'15. Nov.', ref:'Gesundheit',     place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:21 },
+
+  /* Heidi-Stück 30 € */
+  { id:'s22', name:'Heidi Willems',         amount:30.00, date:'14. Nov.', ref:'Taschengeld',    place:'Donaueschingen', dir:'in', type:'transfer', iban:'DE89370400440532013000', order:22 },
+
+  { id:'s23', name:'Lidl',                  amount:3.80,  date:'13. Nov.', ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:23 },
+  { id:'s24', name:'Bäckerei Kaufmann',     amount:1.60,  date:'12. Nov.', ref:'Snack',          place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:24 },
+
+  /* Heidi-Stück 30 € */
+  { id:'s25', name:'Heidi Willems',         amount:30.00, date:'11. Nov.', ref:'Überweisung Sparkasse', place:'Donaueschingen', dir:'in', type:'transfer', iban:'DE89370400440532013000', order:25 },
+
+  { id:'s26', name:'TEDi',                  amount:3.10,  date:'10. Nov.', ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:26 },
+  { id:'s27', name:'Bäckerei Joos',         amount:2.90,  date:'9. Nov.',  ref:'Brötchen',       place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:27 },
+  { id:'s28', name:'EDEKA Kunz',            amount:5.20,  date:'8. Nov.',  ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:28 },
+  { id:'s29', name:'Kiosk am Bahnhof',      amount:2.50,  date:'7. Nov.',  ref:'Zeitschrift',    place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:29 },
+  { id:'s30', name:'Heidi Willems',         amount:80.00, date:'6. Nov.',  ref:'Überweisung Sparkasse', place:'Donaueschingen', dir:'in', type:'transfer', iban:'DE89370400440532013000', order:30 },
+  { id:'s31', name:'Norma',                 amount:4.10,  date:'5. Nov.',  ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:31 },
+  { id:'s32', name:'Buchhandlung Hatwig',   amount:8.50,  date:'4. Nov.',  ref:'Schulbuch',      place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:32 },
+  { id:'s33', name:'Bäckerei Kaufmann',     amount:2.30,  date:'3. Nov.',  ref:'Snack',          place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:33 },
+  { id:'s34', name:'dm-drogerie markt',     amount:3.95,  date:'2. Nov.',  ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:34 },
+  { id:'s35', name:'Penny',                 amount:6.70,  date:'1. Nov.',  ref:'Kartenzahlung',  place:'Donaueschingen', dir:'out', type:'card',     iban:'', order:35 }
+];
+</script>
+
+<!-- ==========================================================================
+     15 – SCRIPT: State & Persistenz
+     ========================================================================== -->
+<script>
+function defaultState(){
+  const now = Date.now();
+  return {
+    balance: 0,
+    tx: SEED_TX.map((t,i) => ({ ...t, ts: now - i*3600_000 })),
+    orders: [],
+    plans: [],
+    cards: [
+      { id:'c1', label:'Visa Debit', last4:'4218', kind:'physisch', locked:false, limit:150 },
+      { id:'c2', label:'Mastercard', last4:'9037', kind:'virtuell', locked:false, limit:100 }
+    ],
+    notifs: [
+      { id:'n1', title:'Überweisung ausgeführt', sub:'20,00 € an Lenny Schulze', time:'5. Dez.', read:false }
+    ],
+    currency: 'EUR'
+  };
+}
+function loadState(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY));
+    if(raw && typeof raw.balance === 'number' && Array.isArray(raw.tx)){
+      if(!Array.isArray(raw.orders)) raw.orders = [];
+      if(!Array.isArray(raw.plans))  raw.plans  = [];
+      if(!Array.isArray(raw.cards))  raw.cards  = [];
+      if(!Array.isArray(raw.notifs)) raw.notifs = [];
+      if(!raw.currency) raw.currency = 'EUR';
+      return raw;
+    }
+  }catch(e){}
+  return defaultState();
+}
+let state = loadState();
+function saveState(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+</script>
+
+<!-- ==========================================================================
+     16 – SCRIPT: UI-State
+     ========================================================================== -->
+<script>
+const ui = {
+  tab:'home', pfTab:'pos', transferCur:'EUR', realtime:false,
+  ordType:'market', ordSide:'buy', range:'1T', ofilter:'all', planRhythm:'weekly',
+  currentTx:null, currentStock:null,
+  tapCount:0, tapTimer:null, lastTap:0, displayBalance:0,
+  pinInput:'', locked:true
+};
+</script>
+
+<!-- ==========================================================================
+     17 – SCRIPT: Sortiermodul
+     ========================================================================== -->
+<script>
+function sortedTx(){
+  return [...state.tx].sort((a,b)=>{
+    const ra = typeof a.order==='number' ? a.order : 9999;
+    const rb = typeof b.order==='number' ? b.order : 9999;
+    if(ra !== rb) return ra - rb;
+    return (b.ts||0) - (a.ts||0);
+  });
+}
+</script>
+
+<!-- ==========================================================================
+     18 – SCRIPT: Formatierung & Utility
+     ========================================================================== -->
+<script>
+function fmt(n, cur){
+  const c = cur || ui.transferCur || 'EUR';
+  return (n*(FX[c]||1)).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(CURRENCY[c]||'€');
+}
+function fmtEUR(n){ return n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'; }
+function parseAmount(v){ return parseFloat(String(v).replace(',','.').replace(/[^\d.]/g,'')) || 0; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function uid(){ return 'x'+Date.now()+Math.random().toString(16).slice(2,6); }
+function rnd(min,max){ return Math.round((Math.random()*(max-min)+min)*100)/100; }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function validIban(raw){
+  const iban = raw.replace(/\s/g,'').toUpperCase();
+  if(iban.length<15 || iban.length>34) return false;
+  if(!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(iban)) return false;
+  const rearr = iban.slice(4) + iban.slice(0,4);
+  let num = '';
+  for(const ch of rearr){ num += /\d/.test(ch) ? ch : (ch.charCodeAt(0)-55); }
+  let rem = 0;
+  for(let i=0;i<num.length;i++) rem = (rem*10 + parseInt(num[i],10)) % 97;
+  return rem === 1;
+}
+function formatIban(raw){ return raw.replace(/\s/g,'').toUpperCase().slice(0,22).replace(/(.{4})/g,'$1 ').trim(); }
+function animateNumber(el, from, to, suffix){
+  const start = performance.now(), dur = 500, sfx = suffix===undefined ? ' €' : suffix;
+  function step(now){
+    const p = Math.min(1, (now-start)/dur), e = 1 - Math.pow(1-p,3);
+    el.textContent = (from + (to-from)*e).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}) + sfx;
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+</script>
+
+<!-- ==========================================================================
+     19 – SCRIPT: Generator
+     ========================================================================== -->
+<script>
+let dayCursor = 36;
+function nextDateLabel(){
+  dayCursor = Math.max(1, dayCursor - 1);
+  return dayCursor + '. Okt.';
+}
+function makeTx(entry, dir){
+  return {
+    id: uid(), name: entry.name, amount: rnd(entry.min, entry.max),
+    date: nextDateLabel(),
+    ref: entry.ref, iban: entry.iban || '',
+    dir, type: entry.iban ? 'transfer' : 'card',
+    place: entry.place, ts: Date.now() - Math.random()*1e9, order: 900 + Math.random()
+  };
+}
+function genAdd(count){
+  const fresh = [];
+  for(let i=0;i<count;i++){
+    if(Math.random() < 0.22){
+      fresh.push(makeTx(IN_POOL[Math.floor(Math.random()*IN_POOL.length)],'in'));
+    } else {
+      fresh.push(makeTx(OUT_POOL[Math.floor(Math.random()*OUT_POOL.length)],'out'));
+    }
+  }
+  state.tx = [...state.tx, ...fresh];
+}
+function genRemove(count){
+  let removed = 0;
+  state.tx = state.tx.filter(t=>{
+    if(removed<count && typeof t.order==='number' && t.order>=900){ removed++; return false; }
+    return true;
+  });
+}
+</script>
+
+<!-- ==========================================================================
+     20 – SCRIPT: Router & Feedback
+     ========================================================================== -->
+<script>
+function switchTab(tab){
+  ui.tab = tab;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById('view-'+tab).classList.add('on');
+  window.scrollTo(0,0);
+  if(tab==='home')      renderHome();
+  if(tab==='cash')      renderCash();
+  if(tab==='portfolio'){ setPfTab('pos'); renderPortfolio(); }
+}
+function openScreen(id){ document.getElementById(id).classList.add('on'); }
+function closeScreen(id){ document.getElementById(id).classList.remove('on'); }
+function openSheet(id){ document.getElementById(id).classList.add('on'); }
+function closeSheet(id){ document.getElementById(id).classList.remove('on'); }
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('on'), 1900);
+}
+function showSuccess(title, sub){
+  document.getElementById('successTitle').textContent = title;
+  document.getElementById('successSub').textContent = sub;
+  const el = document.getElementById('success');
+  el.classList.add('on');
+  setTimeout(()=>el.classList.remove('on'), 1600);
+}
+</script>
+
+<!-- ==========================================================================
+     21 – SCRIPT: PIN-Sperre
+     ========================================================================== -->
+<script>
+const lockEl = document.getElementById('lock');
+const dotsEl = document.getElementById('lockDots');
+const errEl  = document.getElementById('lockError');
+function updateDots(){
+  dotsEl.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on', i < ui.pinInput.length));
+}
+function pinPress(key){
+  if(!ui.locked) return;
+  if(key === 'clear'){ ui.pinInput = ui.pinInput.slice(0,-1); updateDots(); errEl.classList.remove('on'); return; }
+  if(key === 'face'){ if(ui.pinInput.length===4) return; ui.pinInput = PIN_CODE; updateDots(); setTimeout(unlock,180); return; }
+  if(ui.pinInput.length >= 4) return;
+  ui.pinInput += key; updateDots();
+  if(ui.pinInput.length === 4){
+    setTimeout(()=>{ ui.pinInput===PIN_CODE ? unlock() : wrongPin(); }, 160);
+  }
+}
+function wrongPin(){
+  lockEl.classList.add('shake'); errEl.classList.add('on');
+  setTimeout(()=>{ lockEl.classList.remove('shake'); ui.pinInput=''; updateDots(); }, 440);
+  if(navigator.vibrate) navigator.vibrate([20,60,20]);
+}
+function unlock(){
+  ui.locked = false; lockEl.classList.add('hide');
+  if(navigator.vibrate) navigator.vibrate(10);
+  setTimeout(()=>{ lockEl.style.display='none'; }, 520);
+}
+document.getElementById('pad').addEventListener('click', e=>{
+  const btn = e.target.closest('.pad-key');
+  if(btn) pinPress(btn.dataset.k);
+});
+document.addEventListener('keydown', e=>{
+  if(!ui.locked) return;
+  if(/^[0-9]$/.test(e.key)) pinPress(e.key);
+  if(e.key === 'Backspace') pinPress('clear');
+});
+document.getElementById('lockFace').addEventListener('click', ()=>pinPress('face'));
+document.getElementById('lockHint').addEventListener('click', ()=>toast('Der Code lautet 0104'));
+</script>
+
+<!-- ==========================================================================
+     22 – SCRIPT: Renderer
+     ========================================================================== -->
+<script>
+function txRow(t, i){
+  const el = document.createElement('div');
+  el.className = 'row-item';
+  el.style.animationDelay = Math.min(i*0.025, 0.4)+'s';
+  const isLenny = t.name === 'Lenny Schulze';
+  const isIn    = t.dir === 'in';
+  const badgeCls = isIn ? 'pos' : (isLenny ? 'pinned' : 'retail');
+  const badgeTxt = isIn ? '+' : (isLenny ? '→' : esc(t.name.charAt(0)));
+  el.innerHTML = `
+    <div class="ri-left">
+      <div class="ri-badge ${badgeCls}">${badgeTxt}</div>
+      <div class="ri-text">
+        <div class="ri-title">${esc(t.name)}</div>
+        <div class="ri-meta">${esc(t.date)} · ${esc(t.place||'')}</div>
+      </div>
+    </div>
+    <div class="ri-amount ${isIn?'pos':'neg'}">${isIn?'+':'-'}${fmtEUR(t.amount)}</div>`;
+  el.addEventListener('click', ()=>openDetail(t.id));
+  return el;
+}
+function renderHome(){
+  animateNumber(document.getElementById('homeTotal'), 0, state.balance);
+  document.getElementById('homeSplit').textContent = 'Cash '+fmtEUR(state.balance)+' · Aktien 0,00 €';
+  document.getElementById('homeStocks').textContent = '0,00 €';
+}
+function renderCash(){
+  animateNumber(document.getElementById('cashBalance'), ui.displayBalance, state.balance);
+  ui.displayBalance = state.balance;
+  const list = document.getElementById('txList');
+  list.innerHTML = '';
+  const items = sortedTx();
+  if(!items.length){ list.innerHTML = '<div class="empty">Noch keine Transaktionen</div>'; return; }
+  items.forEach((t,i)=>list.appendChild(txRow(t,i)));
+}
+function renderPortfolio(){
+  animateNumber(document.getElementById('pfTotal'), 0, 0);
+  document.getElementById('pfChange').textContent = '';
+  renderStocks(); renderPlans();
+}
+function renderStocks(){
+  const list = document.getElementById('stockList');
+  list.innerHTML = '';
+  WATCH_STOCKS.forEach((s,i)=>{
+    const el = document.createElement('div');
+    el.className = 'stock-row';
+    el.style.animationDelay = (i*0.045)+'s';
+    const up = s.chg >= 0;
+    el.innerHTML = `
+      <div class="sr-left">
+        <div class="stock-logo" style="background:${s.color}">${esc(s.name.charAt(0))}</div>
+        <div><div class="stock-name">${esc(s.name)}</div><div class="stock-meta">${esc(s.ticker)}</div></div>
+      </div>
+      <div class="stock-right">
+        <div class="stock-price">${fmtEUR(s.price)}</div>
+        <div class="stock-change ${up?'pos':'neg'}">${up?'+':''}${s.chg.toFixed(2)} %</div>
+      </div>`;
+    el.addEventListener('click', ()=>openStock(s.id));
+    list.appendChild(el);
+  });
+  const wl = document.getElementById('watchList');
+  wl.innerHTML = '';
+  WATCH_STOCKS.slice(0,4).forEach((s,i)=>{
+    const el = document.createElement('div');
+    el.className = 'stock-row';
+    el.style.animationDelay = (i*0.045)+'s';
+    const up = s.chg >= 0;
+    el.innerHTML = `
+      <div class="sr-left">
+        <div class="stock-logo" style="background:${s.color}">${esc(s.name.charAt(0))}</div>
+        <div><div class="stock-name">${esc(s.name)}</div><div class="stock-meta">${esc(s.ticker)}</div></div>
+      </div>
+      <div class="stock-right">
+        <div class="stock-price">${fmtEUR(s.price)}</div>
+        <div class="stock-change ${up?'pos':'neg'}">${up?'+':''}${s.chg.toFixed(2)} %</div>
+      </div>`;
+    el.addEventListener('click', ()=>openStock(s.id));
+    wl.appendChild(el);
+  });
+}
+function renderPlans(){
+  const list = document.getElementById('planList');
+  list.innerHTML = '';
+  if(!state.plans.length){ list.innerHTML = '<div class="empty">Keine Sparpläne angelegt</div>'; return; }
+  state.plans.forEach(p=>{
+    const el = document.createElement('div');
+    el.className = 'plan-row';
+    el.innerHTML = `<div class="plan-info"><h4>${esc(p.stock)}</h4><span>${p.rhythm==='weekly'?'Wöchentlich':'Monatlich'} · ${fmtEUR(p.amount)}</span></div><button class="btn btn-danger btn-sm">Löschen</button>`;
+    el.querySelector('button').addEventListener('click', ()=>{
+      state.plans = state.plans.filter(x=>x.id!==p.id);
+      saveState(); renderPlans(); toast('Sparplan gelöscht');
+    });
+    list.appendChild(el);
+  });
+}
+function setPfTab(tab){
+  ui.pfTab = tab;
+  document.getElementById('segPos').classList.toggle('on', tab==='pos');
+  document.getElementById('segWatch').classList.toggle('on', tab==='watch');
+  document.getElementById('segPlans').classList.toggle('on', tab==='plans');
+  document.getElementById('stockList').style.display = tab==='pos'?'block':'none';
+  document.getElementById('watchList').style.display = tab==='watch'?'block':'none';
+  document.getElementById('planList').style.display = tab==='plans'?'block':'none';
+}
+</script>
+
+<!-- ==========================================================================
+     23 – SCRIPT: Detail & Aktie
+     ========================================================================== -->
+<script>
+function openDetail(id){
+  const t = state.tx.find(x=>x.id===id);
+  if(!t) return;
+  ui.currentTx = t;
+  const isIn = t.dir === 'in';
+  const amtEl = document.getElementById('dAmount');
+  amtEl.textContent = (isIn?'+':'-')+fmtEUR(t.amount);
+  amtEl.style.color = isIn ? 'var(--green)' : 'var(--text)';
+  document.getElementById('dName').textContent  = t.name;
+  document.getElementById('dName2').textContent = t.name;
+  document.getElementById('dIban').textContent  = t.iban || '—';
+  document.getElementById('rowIban').style.display = t.iban ? 'flex' : 'none';
+  document.getElementById('dRef').textContent   = t.ref || '—';
+  document.getElementById('dPlace').textContent = t.place || '—';
+  document.getElementById('dDate').textContent  = t.date;
+  document.getElementById('dRef2').textContent  = 'TR'+String(t.ts||Date.now()).slice(-10);
+  document.getElementById('dAgain').style.display = t.type==='transfer' ? 'flex' : 'none';
+  openScreen('scr-detail');
+}
+function openStock(id){
+  const s = WATCH_STOCKS.find(x=>x.id===id);
+  if(!s) return;
+  ui.currentStock = s;
+  document.getElementById('stName').textContent  = s.name;
+  document.getElementById('stPrice').textContent = fmtEUR(s.price);
+  document.getElementById('stIsin').textContent  = s.isin;
+  const up = s.chg >= 0, chg = document.getElementById('stChg');
+  chg.textContent = (up?'+':'')+s.chg.toFixed(2)+' %';
+  chg.className = 'dr-val '+(up?'pos':'neg');
+  document.getElementById('stShares').textContent = '0';
+  document.getElementById('stValue').textContent  = '0,00 €';
+  ui.range = '1T';
+  document.querySelectorAll('#scr-stock .seg button').forEach((b,i)=>b.classList.toggle('on', i===0));
+  drawChart(s);
+  openScreen('scr-stock');
+}
+function drawChart(s){
+  const svg = document.getElementById('stChart');
+  const up = s.chg >= 0, col = up ? '#30d158' : '#ff453a';
+  const density = { '1T':30,'1W':40,'1M':60,'1J':90 }[ui.range] || 30;
+  const vol     = { '1T':3,'1W':5,'1M':8,'1J':12 }[ui.range] || 3;
+  let pts = [], base = 75;
+  for(let i=0;i<=density;i++){
+    base += (Math.random()-0.5 + (up?0.55:-0.55))*vol;
+    base = clamp(base, 15, 135);
+    pts.push([(i/density)*300, base]);
+  }
+  const d = pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  svg.innerHTML = `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d} L300 150 L0 150 Z" fill="url(#cg)"/><path d="${d}" stroke="${col}" stroke-width="2" fill="none" stroke-linejoin="round"/>`;
+}
+</script>
+
+<!-- ==========================================================================
+     24 – SCRIPT: Überweisung & Einzahlung
+     ========================================================================== -->
+<script>
+function openTransfer(prefill){
+  ui.realtime = false;
+  document.getElementById('tRealtime').classList.remove('on');
+  document.getElementById('tName').value  = prefill?.name || '';
+  document.getElementById('tIban').value  = prefill?.iban ? formatIban(prefill.iban) : '';
+  document.getElementById('tRef').value   = prefill?.ref || '';
+  document.getElementById('tAmount').value = '';
+  syncCurrency();
+  openScreen('scr-transfer');
+  setTimeout(()=>document.getElementById('tAmount').focus(), 250);
+}
+function syncCurrency(){
+  document.getElementById('tCur').textContent = CURRENCY[ui.transferCur];
+  document.querySelectorAll('#curSelectTransfer .currency-opt').forEach(b=>b.classList.toggle('on', b.dataset.cur===ui.transferCur));
+}
+function doTransfer(){
+  const name = document.getElementById('tName').value.trim();
+  const iban = document.getElementById('tIban').value.trim();
+  const ref  = document.getElementById('tRef').value.trim();
+  const foreign = parseAmount(document.getElementById('tAmount').value);
+  const eur = foreign / (FX[ui.transferCur]||1);
+  if(!name){ toast('Bitte Empfänger eingeben'); return; }
+  if(!validIban(iban)){ toast('IBAN ungültig'); return; }
+  if(eur<=0){ toast('Bitte gültigen Betrag eingeben'); return; }
+  if(eur>state.balance){ toast('Guthaben reicht nicht'); return; }
+  state.balance -= eur;
+  state.tx.unshift({
+    id:uid(), name, amount:eur, date:'Heute', ref:ref||'Überweisung',
+    iban:iban.replace(/\s/g,''), dir:'out', type:'transfer',
+    place:'Donaueschingen', ts:Date.now(), order:0
+  });
+  saveState();
+  showSuccess('Überweisung ausgeführt', foreign.toLocaleString('de-DE',{minimumFractionDigits:2})+' '+CURRENCY[ui.transferCur]+' an '+name+(ui.realtime?' · Echtzeit':''));
+  setTimeout(()=>{ closeScreen('scr-transfer'); renderCash(); if(ui.tab==='home') renderHome(); }, 1600);
+}
+function openDeposit(){
+  document.getElementById('depAmount').value = '';
+  openScreen('scr-deposit');
+  setTimeout(()=>document.getElementById('depAmount').focus(), 250);
+}
+function doDeposit(){
+  const v = parseAmount(document.getElementById('depAmount').value);
+  if(v<=0){ toast('Bitte Betrag eingeben'); return; }
+  state.balance += v;
+  state.tx.unshift({
+    id:uid(), name:'Einzahlung', amount:v, date:'Heute', ref:'Einzahlung',
+    iban:IBAN_OWN, dir:'in', type:'transfer', place:'—', ts:Date.now(), order:0
+  });
+  saveState();
+  showSuccess('Einzahlung ausgeführt', fmtEUR(v));
+  setTimeout(()=>{ closeScreen('scr-deposit'); renderCash(); if(ui.tab==='home') renderHome(); }, 1600);
+}
+</script>
+
+<!-- ==========================================================================
+     25 – SCRIPT: Order & Sparplan
+     ========================================================================== -->
+<script>
+function openOrder(side){
+  ui.ordSide = side; ui.ordType = 'market';
+  document.getElementById('ordTitle').textContent  = side==='buy' ? 'Kaufen' : 'Verkaufen';
+  document.getElementById('ordSubmit').textContent = side==='buy' ? 'Kaufen' : 'Verkaufen';
+  document.getElementById('ordSubmit').className   = 'btn btn-block '+(side==='buy'?'btn-success':'btn-danger');
+  document.getElementById('ordShares').value = '';
+  document.getElementById('ordLimit').value  = '';
+  document.getElementById('ordPriceField').style.display = 'none';
+  document.querySelectorAll('#scr-order .seg button').forEach((b,i)=>b.classList.toggle('on', i===0));
+  document.getElementById('ordPrice').textContent = ui.currentStock ? fmtEUR(ui.currentStock.price) : '—';
+  document.getElementById('ordSharesView').textContent = '0';
+  document.getElementById('ordTotal').textContent = '0,00 €';
+  document.getElementById('ordAvail').textContent = fmtEUR(state.balance);
+  openScreen('scr-order');
+  setTimeout(()=>document.getElementById('ordShares').focus(), 250);
+}
+function setOrderType(type){
+  ui.ordType = type;
+  document.getElementById('ordPriceField').style.display = type==='market' ? 'none' : 'block';
+  document.getElementById('ordPriceLabel').textContent = type==='limit' ? 'Limit-Kurs' : 'Stop-Kurs';
+  document.querySelectorAll('#scr-order .seg button').forEach(b=>b.classList.toggle('on', b.dataset.ordtype===type));
+  calcOrder();
+}
+function calcOrder(){
+  if(!ui.currentStock) return;
+  const shares = parseInt(document.getElementById('ordShares').value) || 0;
+  let price = ui.currentStock.price;
+  if(ui.ordType !== 'market'){
+    const typed = parseAmount(document.getElementById('ordLimit').value);
+    if(typed>0) price = typed;
+  }
+  document.getElementById('ordSharesView').textContent = shares;
+  document.getElementById('ordTotal').textContent = fmtEUR(shares*price+1);
+}
+function submitOrder(){
+  if(!ui.currentStock) return;
+  const shares = parseInt(document.getElementById('ordShares').value) || 0;
+  if(shares<=0){ toast('Bitte Stückzahl eingeben'); return; }
+  let price = ui.currentStock.price;
+  if(ui.ordType !== 'market'){
+    const typed = parseAmount(document.getElementById('ordLimit').value);
+    if(typed>0) price = typed;
+  }
+  const total = shares*price+1;
+  if(total>state.balance){ toast('Guthaben reicht nicht'); return; }
+  state.balance -= total;
+  state.tx.unshift({
+    id:uid(), name:ui.currentStock.name+' (Kauf)', amount:total, date:'Heute',
+    ref:shares+' Stück @ '+fmtEUR(price), iban:'', dir:'out',
+    type:'stock', place:'Xetra', ts:Date.now(), order:0
+  });
+  state.orders.unshift({
+    id:uid(), stock:ui.currentStock.name, shares, price,
+    side:'buy', type:ui.ordType, status:'done', date:'Heute', fee:1
+  });
+  saveState();
+  showSuccess('Kauf ausgeführt', shares+' Stück '+ui.currentStock.name+' · '+fmtEUR(shares*price));
+  setTimeout(()=>{ closeScreen('scr-order'); closeScreen('scr-stock'); switchTab('portfolio'); }, 1600);
+}
+function openPlan(){
+  if(!ui.currentStock) return;
+  document.getElementById('planStockName').textContent = ui.currentStock.name;
+  document.getElementById('planAmount').value = '';
+  ui.planRhythm = 'weekly';
+  document.querySelectorAll('#scr-plan .seg button').forEach((b,i)=>b.classList.toggle('on', i===0));
+  openScreen('scr-plan');
+  setTimeout(()=>document.getElementById('planAmount').focus(), 250);
+}
+function savePlan(){
+  if(!ui.currentStock) return;
+  const amount = parseAmount(document.getElementById('planAmount').value);
+  if(amount<=0){ toast('Bitte Betrag eingeben'); return; }
+  state.plans.push({ id:uid(), stock:ui.currentStock.name, amount, rhythm:ui.planRhythm });
+  saveState();
+  closeScreen('scr-plan');
+  toast('Sparplan angelegt');
+}
+</script>
+
+<!-- ==========================================================================
+     26 – SCRIPT: Guthaben anpassen
+     ========================================================================== -->
+<script>
+function onBalanceTap(){
+  const now = Date.now();
+  if(now-ui.lastTap > 600) ui.tapCount = 0;
+  ui.lastTap = now; ui.tapCount++;
+  clearTimeout(ui.tapTimer);
+  ui.tapTimer = setTimeout(()=>ui.tapCount=0, 700);
+  if(ui.tapCount>=3){ ui.tapCount=0; openMoney(); }
+}
+function openMoney(){
+  document.getElementById('moneyCurrent').textContent = fmtEUR(state.balance);
+  document.getElementById('mAmount').value = '';
+  openSheet('sheet-money');
+  setTimeout(()=>document.getElementById('mAmount').focus(), 150);
+}
+function moneyAdjust(sign){
+  const v = parseAmount(document.getElementById('mAmount').value);
+  if(v<=0){ toast('Bitte Betrag eingeben'); return; }
+  if(sign<0 && v>state.balance){ toast('Guthaben reicht nicht'); return; }
+  state.balance += sign*v;
+  const steps = Math.max(1, Math.round(v/5));
+  if(sign>0){ genAdd(Math.min(steps,10)); }
+  else      { genRemove(Math.min(steps,10)); }
+  saveState();
+  closeSheet('sheet-money');
+  renderCash();
+  if(ui.tab==='home') renderHome();
+  toast((sign>0?'+':'-')+fmtEUR(v));
+}
+</script>
+
+<!-- ==========================================================================
+     27 – SCRIPT: Suche
+     ========================================================================== -->
+<script>
+function openSearch(){
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchResults').innerHTML = '';
+  openScreen('scr-search');
+  setTimeout(()=>document.getElementById('searchInput').focus(), 250);
+}
+function runSearch(){
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const box = document.getElementById('searchResults');
+  box.innerHTML = '';
+  if(!q) return;
+  const stocks = WATCH_STOCKS.filter(s=>s.name.toLowerCase().includes(q) || s.ticker.toLowerCase().includes(q));
+  const txs    = state.tx.filter(t=>t.name.toLowerCase().includes(q) || (t.ref||'').toLowerCase().includes(q));
+  if(stocks.length){
+    const h = document.createElement('div'); h.className='section'; h.textContent='Aktien'; box.appendChild(h);
+    stocks.forEach((s,i)=>{
+      const el = document.createElement('div');
+      el.className='stock-row'; el.style.animationDelay=(i*0.04)+'s';
+      el.innerHTML = `<div class="sr-left"><div class="stock-logo" style="background:${s.color}">${esc(s.name.charAt(0))}</div><div><div class="stock-name">${esc(s.name)}</div><div class="stock-meta">${esc(s.ticker)}</div></div></div><div class="stock-right"><div class="stock-price">${fmtEUR(s.price)}</div></div>`;
+      el.addEventListener('click', ()=>{ closeScreen('scr-search'); openStock(s.id); });
+      box.appendChild(el);
+    });
+  }
+  if(txs.length){
+    const h = document.createElement('div'); h.className='section'; h.textContent='Transaktionen'; box.appendChild(h);
+    txs.forEach((t,i)=>{
+      const el = document.createElement('div');
+      el.className='row-item'; el.style.animationDelay=(i*0.04)+'s';
+      el.innerHTML = `<div class="ri-left"><div class="ri-badge">${esc(t.name.charAt(0))}</div><div class="ri-text"><div class="ri-title">${esc(t.name)}</div><div class="ri-meta">${esc(t.date)}</div></div></div><div class="ri-amount neg">-${fmtEUR(t.amount)}</div>`;
+      el.addEventListener('click', ()=>{ closeScreen('scr-search'); openDetail(t.id); });
+      box.appendChild(el);
+    });
+  }
+  if(!stocks.length && !txs.length) box.innerHTML = '<div class="empty">Keine Treffer</div>';
+}
+</script>
+
+<!-- ==========================================================================
+     28 – SCRIPT: Karten, Docs, Orders, Notifs, Reset
+     ========================================================================== -->
+<script>
+function renderCards(){
+  const list = document.getElementById('cardsList');
+  list.innerHTML = '';
+  state.cards.forEach(c=>{
+    const el = document.createElement('div');
+    el.className = 'bank-card'+(c.locked?' locked':'');
+    el.innerHTML = `<div class="bc-chip"></div><div class="bc-num">•••• •••• •••• ${esc(c.last4)}</div><div class="bc-type">${esc(c.label)} · ${esc(c.kind)} · Limit ${fmtEUR(c.limit)}</div><div class="bc-actions"><button class="btn btn-neutral btn-sm" data-act="lock">${c.locked?'Entsperren':'Sperren'}</button><button class="btn btn-neutral btn-sm" data-act="limit">Limit ändern</button></div>`;
+    el.querySelector('[data-act="lock"]').addEventListener('click', ()=>{ c.locked=!c.locked; saveState(); renderCards(); });
+    el.querySelector('[data-act="limit"]').addEventListener('click', ()=>{
+      const v = parseAmount(prompt('Neues Limit in €', String(c.limit))||'');
+      if(v>0){ c.limit=v; saveState(); renderCards(); toast('Limit aktualisiert'); }
+    });
+    list.appendChild(el);
+  });
+}
+function renderDocs(){
+  const list = document.getElementById('docsList');
+  list.innerHTML = '';
+  ['November 2026','Oktober 2026','September 2026','Jahresbescheinigung 2025','Steuerbescheinigung 2025'].forEach(m=>{
+    const el = document.createElement('div');
+    el.className = 'profile-row';
+    el.innerHTML = `<span>${esc(m)}</span><span class="pr-val">PDF</span>`;
+    el.addEventListener('click', ()=>toast('PDF: '+m));
+    list.appendChild(el);
+  });
+}
+function renderOrders(){
+  const list = document.getElementById('ordersList');
+  list.innerHTML = '';
+  const items = state.orders.filter(o=>ui.ofilter==='all' ? true : (ui.ofilter==='open' ? o.status==='open' : o.status==='done'));
+  if(!items.length){ list.innerHTML = '<div class="empty">Keine Orders</div>'; return; }
+  items.forEach(o=>{
+    const el = document.createElement('div');
+    el.className = 'detail-row';
+    el.innerHTML = `<span class="dr-key">${esc(o.date)} · ${o.side==='buy'?'Kauf':'Verkauf'} ${esc(o.type)}</span><span class="dr-val">${o.shares} × ${esc(o.stock)}<br><span class="chip ${o.status==='done'?'':'yellow'}">${o.status==='done'?'Ausgeführt':'Offen'}</span></span>`;
+    list.appendChild(el);
+  });
+}
+function renderNotifs(){
+  const list = document.getElementById('notifList');
+  list.innerHTML = '';
+  if(!state.notifs.length){ list.innerHTML = '<div class="empty">Keine Meldungen</div>'; return; }
+  state.notifs.forEach(n=>{
+    const el = document.createElement('div');
+    el.className = 'notif-row'+(n.read?' read':'');
+    el.innerHTML = `<div class="notif-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div><div><div class="notif-title">${esc(n.title)}</div><div class="notif-sub">${esc(n.sub)}</div><div class="notif-time">${esc(n.time)}</div></div>`;
+    el.addEventListener('click', ()=>{ n.read=true; saveState(); renderNotifs(); });
+    list.appendChild(el);
+  });
+}
+function resetAll(){
+  if(!confirm('Alle Daten zurücksetzen?')) return;
+  localStorage.removeItem(STORE_KEY);
+  state = defaultState();
+  ui.displayBalance = 0; dayCursor = 36;
+  renderHome(); renderCash(); renderPortfolio(); renderNotifs();
+  toast('Zurückgesetzt');
+}
+</script>
+
+<!-- ==========================================================================
+     29 – SCRIPT: Event-Verdrahtung
+     ========================================================================== -->
+<script>
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click', ()=>switchTab(b.dataset.tab)));
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click', ()=>closeScreen(b.dataset.back)));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', ()=>closeSheet(b.dataset.close)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click', ()=>switchTab(b.dataset.go)));
+document.querySelectorAll('[data-toast]').forEach(b=>b.addEventListener('click', ()=>toast(b.dataset.toast)));
+document.getElementById('btnProfil').addEventListener('click', ()=>switchTab('profil'));
+document.getElementById('btnSearch').addEventListener('click', openSearch);
+document.getElementById('btnNotif').addEventListener('click', ()=>{ renderNotifs(); openSheet('sheet-notif'); });
+document.getElementById('sheet-notif').addEventListener('click', e=>{ if(e.target.id==='sheet-notif') closeSheet('sheet-notif'); });
+document.getElementById('sheet-money').addEventListener('click', e=>{ if(e.target.id==='sheet-money') closeSheet('sheet-money'); });
+document.getElementById('btnQuickTransfer').addEventListener('click', ()=>openTransfer());
+document.getElementById('btnQuickDeposit').addEventListener('click', openDeposit);
+document.getElementById('btnTransfer').addEventListener('click', ()=>openTransfer());
+document.getElementById('btnDeposit').addEventListener('click', openDeposit);
+document.getElementById('btnCards').addEventListener('click', ()=>{ renderCards(); openScreen('scr-cards'); });
+document.getElementById('prCards').addEventListener('click', ()=>{ renderCards(); openScreen('scr-cards'); });
+document.getElementById('prDocs').addEventListener('click', ()=>{ renderDocs(); openScreen('scr-docs'); });
+document.getElementById('prOrders').addEventListener('click', ()=>{ renderOrders(); openScreen('scr-orders'); });
+document.getElementById('prSecurity').addEventListener('click', ()=>openScreen('scr-security'));
+document.getElementById('prMoney').addEventListener('click', openMoney);
+document.getElementById('prTax').addEventListener('click', ()=>toast('Steuerreport – PDF'));
+document.getElementById('prData').addEventListener('click', ()=>toast('Persönliche Daten'));
+document.getElementById('prReset').addEventListener('click', resetAll);
+document.getElementById('homeTotal').addEventListener('click', onBalanceTap);
+document.getElementById('cashBalance').addEventListener('click', onBalanceTap);
+document.getElementById('pfTotal').addEventListener('click', onBalanceTap);
+document.getElementById('btnDoTransfer').addEventListener('click', doTransfer);
+document.getElementById('btnDoDeposit').addEventListener('click', doDeposit);
+document.getElementById('mAdd').addEventListener('click', ()=>moneyAdjust(1));
+document.getElementById('mRemove').addEventListener('click', ()=>moneyAdjust(-1));
+document.getElementById('tRealtime').addEventListener('click', ()=>{ ui.realtime=!ui.realtime; document.getElementById('tRealtime').classList.toggle('on', ui.realtime); });
+document.querySelectorAll('#curSelectTransfer .currency-opt').forEach(b=>b.addEventListener('click', ()=>{ ui.transferCur=b.dataset.cur; syncCurrency(); }));
+document.getElementById('tIban').addEventListener('input', e=>{ e.target.value = formatIban(e.target.value); });
+document.getElementById('segPos').addEventListener('click', ()=>setPfTab('pos'));
+document.getElementById('segWatch').addEventListener('click', ()=>setPfTab('watch'));
+document.getElementById('segPlans').addEventListener('click', ()=>setPfTab('plans'));
+document.getElementById('btnBuy').addEventListener('click', ()=>openOrder('buy'));
+document.getElementById('btnSell').addEventListener('click', ()=>openOrder('sell'));
+document.getElementById('btnPlan').addEventListener('click', openPlan);
+document.querySelectorAll('#scr-order .seg button').forEach(b=>b.addEventListener('click', ()=>setOrderType(b.dataset.ordtype)));
+document.getElementById('ordShares').addEventListener('input', calcOrder);
+document.getElementById('ordLimit').addEventListener('input', calcOrder);
+document.getElementById('ordSubmit').addEventListener('click', submitOrder);
+document.getElementById('btnSavePlan').addEventListener('click', savePlan);
+document.querySelectorAll('#scr-plan .seg button').forEach(b=>b.addEventListener('click', ()=>{
+  ui.planRhythm = b.dataset.rhythm;
+  document.querySelectorAll('#scr-plan .seg button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+}));
+document.querySelectorAll('#scr-stock .seg button').forEach(b=>b.addEventListener('click', ()=>{
+  ui.range = b.dataset.range;
+  document.querySelectorAll('#scr-stock .seg button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  if(ui.currentStock) drawChart(ui.currentStock);
+}));
+document.querySelectorAll('#scr-orders .seg button').forEach(b=>b.addEventListener('click', ()=>{
+  ui.ofilter = b.dataset.ofilter;
+  document.querySelectorAll('#scr-orders .seg button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  renderOrders();
+}));
+document.getElementById('searchInput').addEventListener('input', runSearch);
+document.getElementById('dAgain').addEventListener('click', ()=>{
+  if(ui.currentTx) openTransfer({ name:ui.currentTx.name, iban:ui.currentTx.iban, ref:ui.currentTx.ref });
+});
+</script>
+
+<!-- ==========================================================================
+     30 – SCRIPT: Boot
+     ========================================================================== -->
+<script>
+syncCurrency();
+document.getElementById('prCurrencyVal').textContent = state.currency;
+document.getElementById('prCurrency').addEventListener('click', ()=>{
+  const order = ['EUR','USD','GBP','CHF'];
+  const next = order[(order.indexOf(state.currency)+1) % order.length];
+  state.currency = next; ui.transferCur = next; saveState();
+  document.getElementById('prCurrencyVal').textContent = next;
+  syncCurrency();
+  toast('Währung: '+next);
+});
+renderHome();
+</script>
+</body>
+</html>
